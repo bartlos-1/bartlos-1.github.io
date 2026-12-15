@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Yurii Bezborodov</title>
-  <meta name="description" content="Yurii Bezborodov: data science projects in machine learning, geospatial modelling, computer vision and analytics.">
+  <meta name="description" content="Yurii Bezborodov: data science and data engineering projects in machine learning, geospatial modelling, lakehouse pipelines, computer vision and analytics.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -70,6 +70,43 @@
         <a href="https://bartlos-1.github.io/deforestation-prediction/">Live dashboard</a>
         <a href="https://github.com/bartlos-1/deforestation-prediction">Code</a>
         <a href="https://github.com/bartlos-1/deforestation-prediction/blob/main/docs/PIPELINE_REVIEW.md">What I fixed from v1</a>
+      </p>
+    </article>
+
+    <article id="alberta-power">
+      <h3>Alberta Power Lakehouse</h3>
+      <p class="meta">2026 · SQL · Python · Databricks (Lakeflow, Auto Loader, Unity Catalog) · GitHub Actions</p>
+      <p>
+        <strong>Question:</strong> how have Alberta's electricity prices behaved since 2020, when do they spike,
+        and what is generating power when they do?
+      </p>
+      <p>
+        <strong>How it works:</strong> scheduled GitHub Actions jobs pull hourly prices, demand and live generation
+        by fuel from the AESO public API and land the raw responses in Databricks. Generation is collected every
+        15 minutes, because AESO only publishes the current value. A Lakeflow pipeline then moves the data through
+        three layers: raw files, cleaned and deduplicated tables (including a history of each power plant's
+        owner and status, stored as SCD Type 2), and a star schema written in SQL. Everything is defined as code
+        and deployed through CI with Databricks Asset Bundles. A daily export feeds the public dashboard.
+      </p>
+      <p>
+        <strong>Checks:</strong> about 61,000 hours of prices load with no duplicates, and the only days without
+        24 hours are daylight-saving changes. AESO defines the pool price as the time-weighted average of the
+        system marginal price, and my recalculation matches it to within $0.002/MWh on average. Testing against the
+        live API found three things the documentation didn't mention (a placeholder end time, gas plants reported
+        by technology, and one plant listed twice). These are now covered by tests.
+      </p>
+      <p>
+        <strong>What the data shows:</strong> the average price peaked at $162/MWh in 2022 and fell to $34 in 2026.
+        2022 also had 63 price spikes (runs of hours above about $830/MWh), compared with 16 so far in 2026.
+      </p>
+      <figure>
+        <a href="images/alberta-power.jpg"><img src="images/alberta-power.jpg" alt="Alberta Power Market dashboard: headline figures and a chart of monthly average pool price from 2020 to 2026, peaking at $311.73 in December 2022" loading="lazy"></a>
+        <figcaption>Public dashboard: latest prices and generation, and the monthly average pool price since 2020.</figcaption>
+      </figure>
+      <p class="links">
+        <a href="https://bartlos-1.github.io/alberta-power-lakehouse/">Live dashboard</a>
+        <a href="https://github.com/bartlos-1/alberta-power-lakehouse">Code</a>
+        <a href="https://github.com/bartlos-1/alberta-power-lakehouse/blob/main/docs/architecture.md">Architecture</a>
       </p>
     </article>
 
