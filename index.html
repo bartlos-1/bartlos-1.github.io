@@ -11,14 +11,23 @@
 <body>
   <header>
     <h1>Yurii Bezborodov</h1>
-    <p class="lead">Data Science graduate (BSc, University of Calgary, 2026), looking for entry-level data science
-      and machine learning roles.</p>
+    <p class="lead">Data Science graduate (BSc, University of Calgary, 2026), looking for entry-level data science,
+      data engineering and machine learning roles.</p>
     <p>
-      My main project forecasts where forest will be lost in the southern Rockies. The first version scored well
-      and turned out to be wrong: it was detecting old clearings, and its evaluation leaked.
+      I like two kinds of work: models that predict something real, and the pipelines that get clean data to them.
+      My two main projects are one of each.
+    </p>
+    <p>
+      <a href="#deforestation">The first</a> forecasts where forest will be lost in the southern Rockies. Version one
+      scored well and was wrong: it was detecting old clearings, and its evaluation leaked.
       <a href="https://github.com/bartlos-1/deforestation-prediction/blob/main/docs/PIPELINE_REVIEW.md">Finding
-      and fixing that</a> taught me more than anything else I've built, and it's why I now start every model
-      with a baseline and a split that matches how the model will be used.
+      and fixing that</a> is why I now start every model with a baseline and a test split that matches how the
+      model will actually be used.
+    </p>
+    <p>
+      <a href="#alberta-power">The second</a> is a Databricks pipeline for Alberta's electricity market. It pulls
+      data from the AESO API, models it as a star schema and runs 48 tests, and its dashboard updates daily. I didn't
+      call it done until the pool price it recalculates matched AESO's own numbers to within $0.002/MWh.
     </p>
     <nav>
       <a href="Yurii_Bezborodov_cv.pdf">CV (PDF)</a>
