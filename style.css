@@ -38,17 +38,40 @@ header, main, footer {
 }
 
 header { padding-top: 56px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+main { padding-bottom: 24px; }
 
 h1 { font-size: 2rem; margin: 0 0 4px; }
 .lead { font-size: 1.1rem; color: var(--muted); margin-top: 0; }
 
 h2 { font-size: 1.3rem; margin: 40px 0 8px; }
 
-article { padding: 24px 0; border-bottom: 1px solid var(--line); }
-article:last-child { border-bottom: none; }
-h3 { font-size: 1.15rem; margin: 0 0 2px; }
+.card { margin: 12px 0; border: 1px solid var(--line); border-radius: 8px; scroll-margin-top: 16px; }
+.card:hover, .card:has(details[open]) { border-color: var(--muted); }
 
-.meta { color: var(--muted); font-size: 0.9rem; margin: 0 0 12px; }
+summary { position: relative; padding: 14px 48px 8px 18px; border-radius: 8px; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+summary::after {
+  content: "";
+  position: absolute;
+  top: 24px;
+  right: 20px;
+  width: 8px;
+  height: 8px;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+details[open] > summary::after { top: 28px; transform: rotate(225deg); }
+
+h3 { font-size: 1.15rem; line-height: 1.4; margin: 0; }
+.blurb, .meta { display: block; }
+.blurb { margin: 2px 0 4px; }
+.meta { color: var(--muted); font-size: 0.85rem; }
+
+.body { padding: 0 18px; }
+.card > .links { margin: 0; padding: 0 18px 14px; font-size: 0.95rem; }
+.body > p:first-child { margin-top: 4px; }
 
 .tag {
   display: inline-block;

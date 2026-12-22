@@ -41,216 +41,287 @@
   <main>
     <h2>Projects</h2>
 
-    <article id="deforestation">
-      <h3>Forest Loss Risk Prediction: Southern Rockies</h3>
-      <p class="meta">2025–2026 · Python · Google Earth Engine · XGBoost · Optuna · MapLibre</p>
-      <p>
-        <strong>Question:</strong> for forest that is still standing at the end of a given year, how likely is it
-        to lose tree cover in the next 1, 2 or 3 years? The study area is the southern Rockies along the
-        BC–Alberta border.
-      </p>
-      <p>
-        <strong>How it works:</strong> I build features in Google Earth Engine from Landsat surface reflectance,
-        nearby recent loss, fire history and terrain, then label each location using the Hansen Global Forest
-        Change dataset. One XGBoost model is trained per time horizon. Hyperparameters are tuned with Optuna, and
-        the probabilities are calibrated so they mean what they say. The model then scores a 1&nbsp;km grid of the
-        whole region, and the results are shown on a static web map.
-      </p>
-      <p>
-        <strong>Validation:</strong> I put most of the effort here. Nearby pixels and nearby years look alike,
-        so a random train/test split would give inflated scores. Instead, the data is split both by time
-        (train on 2003–2014, test on 2019 onward) and by space (20% of ~15&nbsp;km blocks are never seen in
-        training). The metrics are reweighted to the real forest population, and the model is compared against
-        simple baselines.
-      </p>
-      <p>
-        <strong>Result:</strong> forest loss is rare (about 1.5% per year), so I judge the model by how well
-        it ranks risk. Among the 1% of locations it rates riskiest, loss happens <strong>10.7× more often
-        than average</strong>. The best simple baseline (distance to recent loss) manages 2.3×.
-      </p>
-      <figure>
-        <a href="images/forest-history.jpg"><img src="images/forest-history.jpg" alt="Dashboard History tab: map of observed tree-cover loss across the southern Rockies, 2001–2025, with an annual loss bar chart" loading="lazy"></a>
-        <figcaption>History view: observed tree-cover loss per ~1&nbsp;km cell, 2001–2025, and annual loss for the whole region.</figcaption>
-      </figure>
-      <figure>
-        <a href="images/forest-models.jpg"><img src="images/forest-models.jpg" alt="Dashboard Models tab: PR-AUC of XGBoost compared with logistic, distance and random baselines on held-out data" loading="lazy"></a>
-        <figcaption>Models view: XGBoost vs. baselines on held-out regions and years (2019–2024).</figcaption>
-      </figure>
+    <div class="card" id="deforestation">
+      <details>
+        <summary>
+          <h3>Forest Loss Risk Prediction: Southern Rockies</h3>
+          <span class="blurb">Predicts where forest will be lost in the next 1–3 years. The 1% it rates riskiest see 10.7× the average loss.</span>
+          <span class="meta">2025–2026 · Python · Google Earth Engine · XGBoost · Optuna · MapLibre</span>
+        </summary>
+        <div class="body">
+        <p>
+          <strong>Question:</strong> for forest that is still standing at the end of a given year, how likely is it
+          to lose tree cover in the next 1, 2 or 3 years? The study area is the southern Rockies along the
+          BC–Alberta border.
+        </p>
+        <p>
+          <strong>How it works:</strong> I build features in Google Earth Engine from Landsat surface reflectance,
+          nearby recent loss, fire history and terrain, then label each location using the Hansen Global Forest
+          Change dataset. One XGBoost model is trained per time horizon. Hyperparameters are tuned with Optuna, and
+          the probabilities are calibrated so they mean what they say. The model then scores a 1&nbsp;km grid of the
+          whole region, and the results are shown on a static web map.
+        </p>
+        <p>
+          <strong>Validation:</strong> I put most of the effort here. Nearby pixels and nearby years look alike,
+          so a random train/test split would give inflated scores. Instead, the data is split both by time
+          (train on 2003–2014, test on 2019 onward) and by space (20% of ~15&nbsp;km blocks are never seen in
+          training). The metrics are reweighted to the real forest population, and the model is compared against
+          simple baselines.
+        </p>
+        <p>
+          <strong>Result:</strong> forest loss is rare (about 1.5% per year), so I judge the model by how well
+          it ranks risk. Among the 1% of locations it rates riskiest, loss happens <strong>10.7× more often
+          than average</strong>. The best simple baseline (distance to recent loss) manages 2.3×.
+        </p>
+        <figure>
+          <a href="images/forest-history.jpg"><img src="images/forest-history.jpg" alt="Dashboard History tab: map of observed tree-cover loss across the southern Rockies, 2001–2025, with an annual loss bar chart" loading="lazy"></a>
+          <figcaption>History view: observed tree-cover loss per ~1&nbsp;km cell, 2001–2025, and annual loss for the whole region.</figcaption>
+        </figure>
+        <figure>
+          <a href="images/forest-models.jpg"><img src="images/forest-models.jpg" alt="Dashboard Models tab: PR-AUC of XGBoost compared with logistic, distance and random baselines on held-out data" loading="lazy"></a>
+          <figcaption>Models view: XGBoost vs. baselines on held-out regions and years (2019–2024).</figcaption>
+        </figure>
+        </div>
+      </details>
       <p class="links">
         <a href="https://bartlos-1.github.io/deforestation-prediction/">Live dashboard</a>
         <a href="https://github.com/bartlos-1/deforestation-prediction">Code</a>
         <a href="https://github.com/bartlos-1/deforestation-prediction/blob/main/docs/PIPELINE_REVIEW.md">What I fixed from v1</a>
       </p>
-    </article>
+    </div>
 
-    <article id="alberta-power">
-      <h3>Alberta Power Lakehouse</h3>
-      <p class="meta">2026 · SQL · Python · Databricks (Lakeflow, Auto Loader, Unity Catalog) · GitHub Actions</p>
-      <p>
-        <strong>Question:</strong> how have Alberta's electricity prices behaved since 2020, when do they spike,
-        and what is generating power when they do?
-      </p>
-      <p>
-        <strong>How it works:</strong> scheduled GitHub Actions jobs pull hourly prices, demand and live generation
-        by fuel from the AESO public API and land the raw responses in Databricks. Generation is collected every
-        15 minutes, because AESO only publishes the current value. A Lakeflow pipeline then moves the data through
-        three layers: raw files, cleaned and deduplicated tables (including a history of each power plant's
-        owner and status, stored as SCD Type 2), and a star schema written in SQL. Everything is defined as code
-        and deployed through CI with Databricks Asset Bundles. A daily export feeds the public dashboard.
-      </p>
-      <p>
-        <strong>Checks:</strong> about 61,000 hours of prices load with no duplicates, and the only days without
-        24 hours are daylight-saving changes. AESO defines the pool price as the time-weighted average of the
-        system marginal price, and my recalculation matches it to within $0.002/MWh on average. Testing against the
-        live API found three things the documentation didn't mention (a placeholder end time, gas plants reported
-        by technology, and one plant listed twice). These are now covered by tests.
-      </p>
-      <p>
-        <strong>What the data shows:</strong> the average price peaked at $162/MWh in 2022 and fell to $34 in 2026.
-        2022 also had 63 price spikes (runs of hours above about $830/MWh), compared with 16 so far in 2026.
-      </p>
-      <figure>
-        <a href="images/alberta-power.jpg"><img src="images/alberta-power.jpg" alt="Alberta Power Market dashboard: headline figures and a chart of monthly average pool price from 2020 to 2026, peaking at $311.73 in December 2022" loading="lazy"></a>
-        <figcaption>Public dashboard: latest prices and generation, and the monthly average pool price since 2020.</figcaption>
-      </figure>
+    <div class="card" id="alberta-power">
+      <details>
+        <summary>
+          <h3>Alberta Power Lakehouse</h3>
+          <span class="blurb">A Databricks pipeline for Alberta's electricity market, with a public dashboard that updates daily.</span>
+          <span class="meta">2026 · SQL · Python · Databricks (Lakeflow, Auto Loader, Unity Catalog) · GitHub Actions</span>
+        </summary>
+        <div class="body">
+        <p>
+          <strong>Question:</strong> how have Alberta's electricity prices behaved since 2020, when do they spike,
+          and what is generating power when they do?
+        </p>
+        <p>
+          <strong>How it works:</strong> scheduled GitHub Actions jobs pull hourly prices, demand and live generation
+          by fuel from the AESO public API and land the raw responses in Databricks. Generation is collected every
+          15 minutes, because AESO only publishes the current value. A Lakeflow pipeline then moves the data through
+          three layers: raw files, cleaned and deduplicated tables (including a history of each power plant's
+          owner and status, stored as SCD Type 2), and a star schema written in SQL. Everything is defined as code
+          and deployed through CI with Databricks Asset Bundles. A daily export feeds the public dashboard.
+        </p>
+        <p>
+          <strong>Checks:</strong> about 61,000 hours of prices load with no duplicates, and the only days without
+          24 hours are daylight-saving changes. AESO defines the pool price as the time-weighted average of the
+          system marginal price, and my recalculation matches it to within $0.002/MWh on average. Testing against the
+          live API found three things the documentation didn't mention (a placeholder end time, gas plants reported
+          by technology, and one plant listed twice). These are now covered by tests.
+        </p>
+        <p>
+          <strong>What the data shows:</strong> the average price peaked at $162/MWh in 2022 and fell to $34 in 2026.
+          2022 also had 63 price spikes (runs of hours above about $830/MWh), compared with 16 so far in 2026.
+        </p>
+        <figure>
+          <a href="images/alberta-power.jpg"><img src="images/alberta-power.jpg" alt="Alberta Power Market dashboard: headline figures and a chart of monthly average pool price from 2020 to 2026, peaking at $311.73 in December 2022" loading="lazy"></a>
+          <figcaption>Public dashboard: latest prices and generation, and the monthly average pool price since 2020.</figcaption>
+        </figure>
+        </div>
+      </details>
       <p class="links">
         <a href="https://bartlos-1.github.io/alberta-power-lakehouse/">Live dashboard</a>
         <a href="https://github.com/bartlos-1/alberta-power-lakehouse">Code</a>
         <a href="https://github.com/bartlos-1/alberta-power-lakehouse/blob/main/docs/architecture.md">Architecture</a>
       </p>
-    </article>
+    </div>
 
-    <article id="startups">
-      <h3>Startup Exit Analysis</h3>
-      <p class="meta">2026 · Python · pandas · scikit-learn · lifelines · pytest</p>
-      <p>
-        <strong>Question:</strong> how likely is a funded startup to be acquired or go public, and how early can
-        you tell?
-      </p>
-      <p>
-        <strong>What I got wrong first:</strong> version one ranked sectors by the share of companies that had
-        ever exited. But 84% of those companies had no recorded funding, and the newest ones had barely had time
-        to exit. Version two follows 30,379 funded companies from their first round, using survival analysis with
-        acquisition, IPO and closure as competing outcomes.
-      </p>
-      <p>
-        <strong>What changed:</strong> biotech dropped from 2nd to 12th of 22 sectors, web moved ahead of it, and
-        the gaps between sectors shrank by a third. Overall, about 13% of funded startups exit within five years.
-      </p>
-      <p>
-        <strong>Prediction:</strong> using only what was known two years after first funding, a model tested on a
-        later group of companies predicts exits over the next three years with an AUC of <strong>0.68</strong>.
-        Counting funding rounds gets 0.60. Over five years the model was no better than counting rounds, because
-        there were too few past exits to learn from. The data ends in 2013, so this is history rather than
-        investment advice.
-      </p>
-      <figure>
-        <a href="images/startup-sectors.jpg"><img src="images/startup-sectors.jpg" alt="Dot chart of exit rates for 22 startup sectors, comparing version one with the corrected five-year exit rates; semiconductors and biotech fall while web, mobile and hosting rise" loading="lazy"></a>
-        <figcaption>Exit rates by sector in version one (orange) and after fixing the sample (blue, with 95% intervals).</figcaption>
-      </figure>
+    <div class="card" id="startups">
+      <details>
+        <summary>
+          <h3>Startup Exit Analysis</h3>
+          <span class="blurb">Survival analysis of 30,379 funded startups: who gets acquired or goes public, and how early you can tell.</span>
+          <span class="meta">2026 · Python · pandas · scikit-learn · lifelines · pytest</span>
+        </summary>
+        <div class="body">
+        <p>
+          <strong>Question:</strong> how likely is a funded startup to be acquired or go public, and how early can
+          you tell?
+        </p>
+        <p>
+          <strong>What I got wrong first:</strong> version one ranked sectors by the share of companies that had
+          ever exited. But 84% of those companies had no recorded funding, and the newest ones had barely had time
+          to exit. Version two follows 30,379 funded companies from their first round, using survival analysis with
+          acquisition, IPO and closure as competing outcomes.
+        </p>
+        <p>
+          <strong>What changed:</strong> biotech dropped from 2nd to 12th of 22 sectors, web moved ahead of it, and
+          the gaps between sectors shrank by a third. Overall, about 13% of funded startups exit within five years.
+        </p>
+        <p>
+          <strong>Prediction:</strong> using only what was known two years after first funding, a model tested on a
+          later group of companies predicts exits over the next three years with an AUC of <strong>0.68</strong>.
+          Counting funding rounds gets 0.60. Over five years the model was no better than counting rounds, because
+          there were too few past exits to learn from. The data ends in 2013, so this is history rather than
+          investment advice.
+        </p>
+        <figure>
+          <a href="images/startup-sectors.jpg"><img src="images/startup-sectors.jpg" alt="Dot chart of exit rates for 22 startup sectors, comparing version one with the corrected five-year exit rates; semiconductors and biotech fall while web, mobile and hosting rise" loading="lazy"></a>
+          <figcaption>Exit rates by sector in version one (orange) and after fixing the sample (blue, with 95% intervals).</figcaption>
+        </figure>
+        </div>
+      </details>
       <p class="links">
         <a href="https://github.com/bartlos-1/startup-analysis">Code</a>
         <a href="https://github.com/bartlos-1/startup-analysis/blob/main/docs/ANALYSIS.md">Method and results</a>
         <a href="https://github.com/bartlos-1/startup-analysis#what-i-got-wrong-in-v1">What I fixed from v1</a>
       </p>
-    </article>
+    </div>
 
-    <article id="lingolens">
-      <h3>LingoLens: Lip Reading with Deep Learning</h3>
-      <p class="meta">2024 · Python · TensorFlow / Keras · OpenCV</p>
-      <p>
-        <strong>What it does:</strong> LingoLens takes a silent video of someone speaking and predicts the
-        sentence from their lip movements alone. It's a university project built with a classmate. The model
-        follows the LipNet architecture (University of Oxford and Google DeepMind), and our implementation started
-        from a public LipNet tutorial in TensorFlow.
-      </p>
-      <p>
-        <strong>How it works:</strong> each video is split into frames, the mouth region is cropped with
-        OpenCV, and the frames are converted to grayscale and normalised. 3D (spatiotemporal) convolutions pick
-        up the shape and motion of the lips across frames. Bidirectional LSTM layers then read the sequence in
-        both directions and turn it into characters, trained with CTC loss. The model was trained on the GRID
-        audio-visual sentence corpus.
-      </p>
-      <p>
-        <strong>Result:</strong> 99% word accuracy on 100 test videos. That number comes from a single-speaker
-        setup (one GRID speaker), so it shows the pipeline works rather than that it generalises to new faces.
-      </p>
+    <div class="card" id="lingolens">
+      <details>
+        <summary>
+          <h3>LingoLens: Lip Reading with Deep Learning</h3>
+          <span class="blurb">Turns silent video of someone speaking into text from their lip movements.</span>
+          <span class="meta">2024 · Python · TensorFlow / Keras · OpenCV</span>
+        </summary>
+        <div class="body">
+        <p>
+          <strong>What it does:</strong> LingoLens takes a silent video of someone speaking and predicts the
+          sentence from their lip movements alone. It's a university project built with a classmate. The model
+          follows the LipNet architecture (University of Oxford and Google DeepMind), and our implementation started
+          from a public LipNet tutorial in TensorFlow.
+        </p>
+        <p>
+          <strong>How it works:</strong> each video is split into frames, the mouth region is cropped with
+          OpenCV, and the frames are converted to grayscale and normalised. 3D (spatiotemporal) convolutions pick
+          up the shape and motion of the lips across frames. Bidirectional LSTM layers then read the sequence in
+          both directions and turn it into characters, trained with CTC loss. The model was trained on the GRID
+          audio-visual sentence corpus.
+        </p>
+        <p>
+          <strong>Result:</strong> 99% word accuracy on 100 test videos. That number comes from a single-speaker
+          setup (one GRID speaker), so it shows the pipeline works rather than that it generalises to new faces.
+        </p>
+        </div>
+      </details>
       <p class="links">
         <a href="https://lingoread.streamlit.app/">Live demo</a>
         <a href="https://github.com/bartlos-1/Lingolens_deployed">Code</a>
       </p>
-    </article>
+    </div>
 
-    <article id="salus">
-      <h3>Salus: Food Ingredient Checker <span class="tag">Hack the Change 2025</span></h3>
-      <p class="meta">2025 · Next.js · TypeScript · Supabase · Python · Open Food Facts</p>
-      <p>
-        Built at Hack the Change 2025. <strong>What it does:</strong> users save their allergens and the ingredients they want to avoid, then
-        scan a product's barcode or a menu item's QR code. The app looks up the ingredients and flags any that
-        match their list, along with whether the item is vegan or vegetarian.
-      </p>
-      <p>
-        <strong>How it works:</strong> a Next.js front end with two views, one for users and one for food
-        facilities that publish their menu items. API routes call a Python scanner, look up products in the
-        Open Food Facts database, and store preferences and menus in Supabase.
-      </p>
+    <div class="card" id="salus">
+      <details>
+        <summary>
+          <h3>Salus: Food Ingredient Checker <span class="tag">Hack the Change 2025</span></h3>
+          <span class="blurb">Scan a barcode or menu QR code and see which ingredients clash with your allergens and diet.</span>
+          <span class="meta">2025 · Next.js · TypeScript · Supabase · Python · Open Food Facts</span>
+        </summary>
+        <div class="body">
+        <p>
+          Built at Hack the Change 2025. <strong>What it does:</strong> users save their allergens and the ingredients they want to avoid, then
+          scan a product's barcode or a menu item's QR code. The app looks up the ingredients and flags any that
+          match their list, along with whether the item is vegan or vegetarian.
+        </p>
+        <p>
+          <strong>How it works:</strong> a Next.js front end with two views, one for users and one for food
+          facilities that publish their menu items. API routes call a Python scanner, look up products in the
+          Open Food Facts database, and store preferences and menus in Supabase.
+        </p>
+        </div>
+      </details>
       <p class="links">
         <a href="https://devpost.com/software/salus-0bchx9">Devpost</a>
         <a href="https://github.com/bartlos-1/salus">Code</a>
       </p>
-    </article>
+    </div>
 
-    <article id="taxrag">
-      <h3>TaxRAG: Canadian Income Tax Research Assistant <span class="tag">In progress</span></h3>
-      <p class="meta">2026 · Python · PostgreSQL + pgvector · Claude API</p>
-      <p>
-        <strong>Goal:</strong> an assistant that answers personal federal income tax questions and cites its
-        sources for every answer: the <em>Income Tax Act</em>, the Regulations, CRA Income Tax Folios and CRA
-        guides. Dollar amounts that change each year (rates, RRSP/TFSA limits) come from a structured table, so
-        the language model never has to recall a number from memory.
-      </p>
-      <p>
-        <strong>Done so far:</strong> a reproducible corpus download with a provenance record, and a parser
-        that splits the Act and Regulations into about 9,400 citable units and 1,900 defined terms.
-        <strong>Next:</strong> chunking the guides, hybrid (keyword + vector) retrieval, answer generation
-        with citation checks, and an evaluation set.
-      </p>
+    <div class="card" id="taxrag">
+      <details>
+        <summary>
+          <h3>TaxRAG: Canadian Income Tax Research Assistant <span class="tag">In progress</span></h3>
+          <span class="blurb">Will answer personal federal income tax questions and cite its sources for every answer.</span>
+          <span class="meta">2026 · Python · PostgreSQL + pgvector · Claude API</span>
+        </summary>
+        <div class="body">
+        <p>
+          <strong>Goal:</strong> an assistant that answers personal federal income tax questions and cites its
+          sources for every answer: the <em>Income Tax Act</em>, the Regulations, CRA Income Tax Folios and CRA
+          guides. Dollar amounts that change each year (rates, RRSP/TFSA limits) come from a structured table, so
+          the language model never has to recall a number from memory.
+        </p>
+        <p>
+          <strong>Done so far:</strong> a reproducible corpus download with a provenance record, and a parser
+          that splits the Act and Regulations into about 9,400 citable units and 1,900 defined terms.
+          <strong>Next:</strong> chunking the guides, hybrid (keyword + vector) retrieval, answer generation
+          with citation checks, and an evaluation set.
+        </p>
+        </div>
+      </details>
       <p class="links">
         <a href="https://github.com/bartlos-1/canadian-tax-rag">Code</a>
       </p>
-    </article>
+    </div>
 
     <h2>Earlier work</h2>
 
-    <article id="feedforward">
-      <h3>FeedForward: Food Redistribution Marketplace</h3>
-      <p class="meta">2023 · Python · Django · SQLite · Tailwind</p>
-      <p>
-        This was a database course project (CPSC 471). It's a web marketplace where businesses can list surplus
-        food and others can browse and claim it, so less food goes to waste. I designed the relational schema
-        and built the front end in Django and Tailwind, with sign-up, listings, search and chat between users.
-      </p>
+    <div class="card" id="feedforward">
+      <details>
+        <summary>
+          <h3>FeedForward: Food Redistribution Marketplace</h3>
+          <span class="blurb">A marketplace where businesses list surplus food so less of it goes to waste.</span>
+          <span class="meta">2023 · Python · Django · SQLite · Tailwind</span>
+        </summary>
+        <div class="body">
+        <p>
+          This was a database course project (CPSC 471). It's a web marketplace where businesses can list surplus
+          food and others can browse and claim it, so less food goes to waste. I designed the relational schema
+          and built the front end in Django and Tailwind, with sign-up, listings, search and chat between users.
+        </p>
+        </div>
+      </details>
       <p class="links">
         <a href="https://github.com/bartlos-1/feedforward">Code &amp; screenshots</a>
       </p>
-    </article>
+    </div>
 
-    <article id="pecunia">
-      <h3>Pecunia: Expense Tracker</h3>
-      <p class="meta">2022 · Java · JavaFX</p>
-      <p>
-        A desktop app I built with a classmate for tracking expenses. You can add, edit and delete
-        transactions with a category and a recurring flag, and see summaries such as top categories, recurring
-        costs and transactions above a threshold. Each wallet is saved as a CSV file.
-      </p>
+    <div class="card" id="pecunia">
+      <details>
+        <summary>
+          <h3>Pecunia: Expense Tracker</h3>
+          <span class="blurb">A desktop app for tracking spending, recurring costs and top categories.</span>
+          <span class="meta">2022 · Java · JavaFX</span>
+        </summary>
+        <div class="body">
+        <p>
+          A desktop app I built with a classmate for tracking expenses. You can add, edit and delete
+          transactions with a category and a recurring flag, and see summaries such as top categories, recurring
+          costs and transactions above a threshold. Each wallet is saved as a CSV file.
+        </p>
+        </div>
+      </details>
       <p class="links">
         <a href="https://github.com/bartlos-1/Pecunia">Code</a>
       </p>
-    </article>
+    </div>
   </main>
 
   <footer>
     <p>© 2026 Yurii Bezborodov</p>
   </footer>
+
+  <script>
+    // Links such as #startups open that project's card
+    function openLinkedCard() {
+      const card = document.getElementById(location.hash.slice(1));
+      if (card && card.matches(".card")) {
+        card.querySelector("details").open = true;
+        card.scrollIntoView();
+      }
+    }
+    addEventListener("hashchange", openLinkedCard);
+    // Clicking the same link again doesn't change the hash, so handle it here
+    document.querySelectorAll('header a[href^="#"]').forEach(a => a.addEventListener("click", () => setTimeout(openLinkedCard)));
+    openLinkedCard();
+  </script>
 </body>
 </html>
