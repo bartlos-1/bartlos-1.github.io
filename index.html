@@ -121,26 +121,37 @@
     </article>
 
     <article id="startups">
-      <h3>Startup Exit Signals</h3>
-      <p class="meta">2026 · Python · pandas · Jupyter</p>
+      <h3>Startup Exit Analysis</h3>
+      <p class="meta">2026 · Python · pandas · scikit-learn · lifelines · pytest</p>
       <p>
-        <strong>Question:</strong> which company and funding characteristics go along with a startup being
-        acquired or going public?
+        <strong>Question:</strong> how likely is a funded startup to be acquired or go public, and how early can
+        you tell?
       </p>
       <p>
-        <strong>How it works:</strong> using a historical Crunchbase-style dataset, I filtered the records to
-        about 196,000 companies, merged in the acquisition and IPO tables, and created outcome labels (acquired,
-        IPO, any exit). I then compared exit rates by sector, total funding by outcome, and exit rates by number
-        of funding rounds.
+        <strong>What I got wrong first:</strong> version one ranked sectors by the share of companies that had
+        ever exited. But 84% of those companies had no recorded funding, and the newest ones had barely had time
+        to exit. Version two follows 30,379 funded companies from their first round, using survival analysis with
+        acquisition, IPO and closure as competing outcomes.
       </p>
       <p>
-        <strong>Findings:</strong> technical sectors had the highest exit rates (semiconductors 30%, against 7%
-        for web). The median IPO company raised $25M; the median closed company raised $0.65M. Exit rates rose
-        from 8% for companies with one funding round to 20% for those with seven or more. The write-up is clear about the limits:
-        the data ends around 2014, and these are associations, not causes.
+        <strong>What changed:</strong> biotech dropped from 2nd to 12th of 22 sectors, web moved ahead of it, and
+        the gaps between sectors shrank by a third. Overall, about 13% of funded startups exit within five years.
       </p>
+      <p>
+        <strong>Prediction:</strong> using only what was known two years after first funding, a model tested on a
+        later group of companies predicts exits over the next three years with an AUC of <strong>0.68</strong>.
+        Counting funding rounds gets 0.60. Over five years the model was no better than counting rounds, because
+        there were too few past exits to learn from. The data ends in 2013, so this is history rather than
+        investment advice.
+      </p>
+      <figure>
+        <a href="images/startup-sectors.jpg"><img src="images/startup-sectors.jpg" alt="Dot chart of exit rates for 22 startup sectors, comparing version one with the corrected five-year exit rates; semiconductors and biotech fall while web, mobile and hosting rise" loading="lazy"></a>
+        <figcaption>Exit rates by sector in version one (orange) and after fixing the sample (blue, with 95% intervals).</figcaption>
+      </figure>
       <p class="links">
-        <a href="https://github.com/bartlos-1/startup-analysis">Code &amp; notebook</a>
+        <a href="https://github.com/bartlos-1/startup-analysis">Code</a>
+        <a href="https://github.com/bartlos-1/startup-analysis/blob/main/docs/ANALYSIS.md">Method and results</a>
+        <a href="https://github.com/bartlos-1/startup-analysis#what-i-got-wrong-in-v1">What I fixed from v1</a>
       </p>
     </article>
 
