@@ -27,7 +27,8 @@
     </p>
     <p>
       <a href="#alberta-power">The second</a> is a Databricks pipeline for Alberta's electricity market. It pulls
-      data from the AESO API, models it as a star schema and runs 48 tests, and its dashboard updates daily. I didn't
+      data from the AESO API on Azure Functions, models it as a star schema and runs 54 tests, and its dashboard
+      updates daily. I didn't
       call it done until the pool price it recalculates matched AESO's own numbers to within $0.002/MWh.
     </p>
     <nav>
@@ -96,7 +97,7 @@
         <summary>
           <h3>Alberta Power Lakehouse</h3>
           <span class="blurb">A Databricks pipeline for Alberta's electricity market, with a public dashboard that updates daily.</span>
-          <span class="meta">2026 · SQL · Python · Databricks (Lakeflow, Auto Loader, Unity Catalog) · GitHub Actions</span>
+          <span class="meta">2026 · SQL · Python · Databricks · Azure Functions · GitHub Actions</span>
         </summary>
         <div class="body">
         <p>
@@ -104,12 +105,14 @@
           and what is generating power when they do?
         </p>
         <p>
-          <strong>How it works:</strong> scheduled GitHub Actions jobs pull hourly prices, demand and live generation
+          <strong>How it works:</strong> timer-triggered Azure Functions pull hourly prices, demand and live generation
           by fuel from the AESO public API and land the raw responses in Databricks. Generation is collected every
-          15 minutes, because AESO only publishes the current value. A Lakeflow pipeline then moves the data through
+          15 minutes, because AESO only publishes the current value. I first scheduled this on GitHub Actions, but
+          its cron ran only a few times a day instead of 96, so I moved it to Azure: the infrastructure is defined in
+          Bicep, and the API keys live in Key Vault, read by a managed identity. A Lakeflow pipeline then moves the data through
           three layers: raw files, cleaned and deduplicated tables (including a history of each power plant's
           owner and status, stored as SCD Type 2), and a star schema written in SQL. Everything is defined as code
-          and deployed through CI with Databricks Asset Bundles. A daily export feeds the public dashboard.
+          and deployed through CI with Databricks Asset Bundles and GitHub Actions. A daily export feeds the public dashboard.
         </p>
         <p>
           <strong>Checks:</strong> about 61,000 hours of prices load with no duplicates, and the only days without
